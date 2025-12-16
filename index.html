@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lung Cancer Risk Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --accent: linear-gradient(135deg, #5ee7df 0%, #b490ca 100%);
+            --muted: #7a8796;
+            --success: #16a34a;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: radial-gradient(circle at 10% 10%, #eef9ff 0%, var(--bg) 40%);
+            color: #102a43;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(16, 42, 67, 0.08);
+            padding: 28px;
+            border: 1px solid rgba(16, 42, 67, 0.04);
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        .logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 18px;
+            box-shadow: 0 6px 18px rgba(180, 145, 202, 0.22);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700
+        }
+
+        p.lead {
+            margin: 6px 0 0;
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-top: 20px
+        }
+
+        .field {
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.01), rgba(0, 0, 0, 0.02));
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(16, 42, 67, 0.03)
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #102a43;
+            margin-bottom: 8px;
+            font-weight: 600
+        }
+
+        .control {
+            display: flex;
+            gap: 12px;
+            align-items: center
+        }
+
+        input[type="range"] {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 6px;
+            background: #e6eef8;
+            outline: none
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            border: 3px solid #6b7280;
+            box-shadow: 0 2px 6px rgba(16, 42, 67, 0.12)
+        }
+
+        .value {
+            min-width: 44px;
+            text-align: center;
+            background: #f3f6fb;
+            padding: 6px 8px;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #0f172a
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px
+        }
+
+        .btn {
+            background: var(--accent);
+            border: none;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(91, 73, 156, 0.18);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-top-color: rgba(255, 255, 255, 0.9);
+            animation: spin .9s linear infinite;
+            display: inline-block
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .result {
+            margin-top: 22px;
+            padding: 20px 22px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(14, 165, 233, 0.06), rgba(99, 102, 241, 0.03));
+            border: 1px solid rgba(16, 42, 67, 0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            box-shadow: 0 10px 30px rgba(16, 42, 67, 0.06);
+            transform: translateZ(0);
+        }
+
+        .result .text {
+            font-weight: 900;
+            font-size: 22px;
+            letter-spacing: 0.3px;
+        }
+
+        .result #resultSub {
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .badge {
+            padding: 10px 14px;
+            border-radius: 999px;
+            font-weight: 800;
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .low {
+            background: linear-gradient(90deg, #34d399, #10b981)
+        }
+
+        .medium {
+            background: linear-gradient(90deg, #f59e0b, #f97316)
+        }
+
+        .high {
+            background: linear-gradient(90deg, #ef4444, #dc2626)
+        }
+
+        footer {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center
+        }
+
+        @media (max-width:700px) {
+            form {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">LC</div>
+            <div>
+                <h1>Lung Cancer Risk Prediction</h1>
+                <p class="lead">Enter symptom severity (0 = none, 10 = severe). The model will estimate risk based on
+                    your input.</p>
+            </div>
+        </header>
+
+        <form id="predictForm" onsubmit="event.preventDefault(); predict()">
+            <div class="field">
+                <label for="blood">Coughing of Blood</label>
+                <div class="control">
+                    <input type="range" id="blood" min="0" max="10" value="0" oninput="updateValue('blood')">
+                    <div class="value" id="bloodVal">0</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="smoker">Passive Smoker</label>
+                <div class="control">
+                    <input type="range" id="smoker" min="0" max="10" value="0" oninput="updateValue('smoker')">
+                    <div class="value" id="smokerVal">0</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="obesity">Obesity</label>
+                <div class="control">
+                    <input type="range" id="obesity" min="0" max="10" value="0" oninput="updateValue('obesity')">
+                    <div class="value" id="obesityVal">0</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="wheezing">Wheezing</label>
+                <div class="control">
+                    <input type="range" id="wheezing" min="0" max="10" value="0" oninput="updateValue('wheezing')">
+                    <div class="value" id="wheezingVal">0</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="fatigue">Fatigue</label>
+                <div class="control">
+                    <input type="range" id="fatigue" min="0" max="10" value="0" oninput="updateValue('fatigue')">
+                    <div class="value" id="fatigueVal">0</div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="chest">Chest Pain</label>
+                <div class="control">
+                    <input type="range" id="chest" min="0" max="10" value="0" oninput="updateValue('chest')">
+                    <div class="value" id="chestVal">0</div>
+                </div>
+            </div>
+
+            <div style="grid-column:1/-1" class="actions">
+                <button id="predictBtn" class="btn" type="submit"><span class="btn-text">Predict</span></button>
+                <div style="color:var(--muted);font-size:13px">Tip: Slide values quickly for a rough estimate.</div>
+            </div>
+        </form>
+
+        <div id="result" style="display:none" class="result">
+            <div>
+                <div class="text" id="resultText">Result will appear here</div>
+                <div style="color:var(--muted);font-size:13px" id="resultSub">Model output</div>
+            </div>
+            <div id="resultBadge" class="badge low">Low</div>
+        </div>
+
+        <footer>🔬 This tool is for informational purposes only and not a medical diagnosis.</footer>
+    </div>
+
+    <script>
+        const fields = ['blood', 'smoker', 'obesity', 'wheezing', 'fatigue', 'chest'];
+        function updateValue(id) {
+            const el = document.getElementById(id);
+            const val = el.value;
+            document.getElementById(id + 'Val').innerText = val;
+        }
+        // initialize displayed values
+        fields.forEach(f => updateValue(f));
+
+        async function predict() {
+            const btn = document.getElementById('predictBtn');
+            const btnText = btn.querySelector('.btn-text');
+            btn.disabled = true;
+            const spinner = document.createElement('span');
+            spinner.className = 'spinner';
+            btn.insertBefore(spinner, btnText);
+            btnText.innerText = 'Predicting...';
+
+            try {
+                const payload = {
+                    coughing_of_blood: Number(document.getElementById('blood').value),
+                    passive_smoker: Number(document.getElementById('smoker').value),
+                    obesity: Number(document.getElementById('obesity').value),
+                    wheezing: Number(document.getElementById('wheezing').value),
+                    fatigue: Number(document.getElementById('fatigue').value),
+                    chest_pain: Number(document.getElementById('chest').value)
+                };
+                const res = await fetch('http://127.0.0.1:5000/predict', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+                const data = await res.json();
+
+                const resultEl = document.getElementById('result');
+                const textEl = document.getElementById('resultText');
+                const subEl = document.getElementById('resultSub');
+                const badge = document.getElementById('resultBadge');
+                resultEl.style.display = 'flex';
+                // show text (backend format: data.prediction and data.message)
+                textEl.innerText = (data.prediction || 'Risk') + (data.probability ? ` — ${Math.round(data.probability * 100)}%` : '');
+                subEl.innerText = data.message || '';
+
+                // style badge based on message or prediction
+                const msg = (data.message || '').toLowerCase() + ' ' + (data.prediction || '').toLowerCase();
+                badge.className = 'badge low';
+                if (msg.includes('high') || msg.includes('major') || (data.probability && data.probability > 0.66)) badge.className = 'badge high';
+                else if (msg.includes('medium') || (data.probability && data.probability > 0.33)) badge.className = 'badge medium';
+                else badge.className = 'badge low';
+                badge.innerText = (badge.classList.contains('high') ? 'High' : badge.classList.contains('medium') ? 'Medium' : 'Low');
+
+            } catch (err) {
+                console.error(err);
+                alert('Error contacting prediction service. Ensure the backend is running.');
+            } finally {
+                const spinnerEl = btn.querySelector('.spinner');
+                if (spinnerEl) spinnerEl.remove();
+                btnText.innerText = 'Predict';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>
